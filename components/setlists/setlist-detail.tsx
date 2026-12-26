@@ -37,6 +37,12 @@ export default function SetlistDetail({ setlist, songs }: SetlistDetailProps) {
               <User className="h-4 w-4" />
               <span>Líder: {leaderName}</span>
             </div>
+            {setlist.creatorName && (
+              <div className="flex items-center gap-2">
+                <User className="h-4 w-4" />
+                <span>Creado por: {setlist.creatorName}</span>
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4" />
               <span>{formatDate(setlist.date)}</span>

@@ -14,14 +14,17 @@ interface Song {
   artist: string
   lyrics: string
   key: string
+  youtube_link: string | null
   created_by?: string
-  song_types?: { id: string; name: string } | null
-  [key: string]: any
+  created_at: string
+  song_types: { id: string; name: string } | null
+  creator?: { first_name: string; last_name: string } | null
 }
 
 interface SongsPageClientProps {
   songs: Song[]
   songTypes: Array<{ id: string; name: string }>
+  creators: Array<{ id: string; name: string }>
   canCreate: boolean
   isAdmin: boolean
   currentUserId: string
@@ -30,6 +33,7 @@ interface SongsPageClientProps {
 export default function SongsPageClient({
   songs,
   songTypes,
+  creators,
   canCreate,
   isAdmin,
   currentUserId,
@@ -38,6 +42,7 @@ export default function SongsPageClient({
     search: "",
     songTypeId: "all",
     key: "all",
+    createdBy: "all",
   })
 
   const filteredSongs = useMemo(() => {
@@ -62,6 +67,11 @@ export default function SongsPageClient({
         if (song.key !== filters.key) return false
       }
 
+      // Creator filter
+      if (filters.createdBy !== "all") {
+        if (song.created_by !== filters.createdBy) return false
+      }
+
       return true
     })
   }, [songs, filters])
@@ -69,7 +79,7 @@ export default function SongsPageClient({
   return (
     <>
       {/* Filters */}
-      <SongFilters onFilterChange={setFilters} songTypes={songTypes} />
+      <SongFilters onFilterChange={setFilters} songTypes={songTypes} creators={creators} />
 
       {/* Songs Table */}
       <Card>

@@ -61,6 +61,7 @@ export function SetlistsTable({ setlists, canEdit }: SetlistsTableProps) {
             <TableHead>Fecha</TableHead>
             <TableHead>Reunión</TableHead>
             <TableHead>Líder</TableHead>
+            <TableHead>Creado por</TableHead>
             <TableHead>Nombre</TableHead>
             <TableHead className="text-right">Acciones</TableHead>
           </TableRow>
@@ -68,8 +69,8 @@ export function SetlistsTable({ setlists, canEdit }: SetlistsTableProps) {
         <TableBody>
           {setlists.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                No hay setlists programados
+              <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                No hay setlists para los filtros seleccionados
               </TableCell>
             </TableRow>
           ) : (
@@ -79,6 +80,15 @@ export function SetlistsTable({ setlists, canEdit }: SetlistsTableProps) {
                 <TableCell>{setlist.service_type}</TableCell>
                 <TableCell>
                   {setlist.leader?.first_name} {setlist.leader?.last_name}
+                </TableCell>
+                <TableCell>
+                  {setlist.creator ? (
+                    <span className="text-sm">
+                      {setlist.creator.first_name} {setlist.creator.last_name}
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">-</span>
+                  )}
                 </TableCell>
                 <TableCell className="font-medium">{setlist.name}</TableCell>
                 <TableCell className="text-right">

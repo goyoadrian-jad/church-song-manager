@@ -29,6 +29,19 @@ export default async function ViewSetlistPage({
     redirect("/dashboard/setlists")
   }
 
+  let creatorName: string | null = null
+  if (setlist.created_by) {
+    const { data: creator } = await supabase
+      .from("profiles")
+      .select("first_name, last_name")
+      .eq("user_id", setlist.created_by)
+      .maybeSingle()
+
+    if (creator) {
+      creatorName = `${creator.first_name} ${creator.last_name}`.trim()
+    }
+  }
+
   const { data: setlistSongs } = await supabase
     .from("setlist_songs")
     .select(`
@@ -67,7 +80,7 @@ export default async function ViewSetlistPage({
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <SetlistDetail setlist={setlist} songs={songsWithCreators || []} />
+      <SetlistDetail setlist={{ ...setlist, creatorName }} songs={songsWithCreators || []} />
     </div>
   )
 }
