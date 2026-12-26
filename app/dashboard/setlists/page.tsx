@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { DashboardHeader } from "@/components/layout/dashboard-header"
 import { SetlistsPageClient } from "@/components/setlists/setlists-page-client"
 
 export default async function SetlistsPage() {
@@ -19,16 +18,19 @@ export default async function SetlistsPage() {
     redirect("/dashboard")
   }
 
-  // Get future setlists with leader info
-  const today = new Date().toISOString().split("T")[0]
-  const { data: setlists } = await supabase
+  // Get all setlists (upcoming and past) with leader and creator info
+  const { data: setlists, error: setlistsError } = await supabase
     .from("setlists")
     .select(`
       *,
-      leader:profiles!setlists_leader_id_fkey(first_name, last_name)
+      leader:profiles!setlists_leader_id_fkey(first_name, last_name),
+      creator:profiles!setlists_created_by_fkey(user_id, first_name, last_name)
     `)
-    .gte("date", today)
     .order("date", { ascending: true })
+
+  if (setlistsError) {
+    console.log("[v0] Error loading setlists:", setlistsError.message)
+  }
 
   return (
     <>

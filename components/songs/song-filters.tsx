@@ -8,15 +8,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 
+interface CreatorOption {
+  id: string
+  name: string
+}
+
 interface SongFiltersProps {
   onFilterChange: (filters: SongFilters) => void
   songTypes: Array<{ id: string; name: string }>
+  creators: CreatorOption[]
 }
 
 export interface SongFilters {
   search: string
   songTypeId: string
   key: string
+  createdBy: string
 }
 
 const MUSIC_KEYS = [
@@ -51,11 +58,12 @@ const MUSIC_KEYS = [
   "Bm",
 ]
 
-export function SongFilters({ onFilterChange, songTypes }: SongFiltersProps) {
+export function SongFilters({ onFilterChange, songTypes, creators }: SongFiltersProps) {
   const [filters, setFilters] = useState<SongFilters>({
     search: "",
     songTypeId: "all",
     key: "all",
+    createdBy: "all",
   })
 
   const handleFilterChange = (key: keyof SongFilters, value: string) => {
@@ -69,18 +77,19 @@ export function SongFilters({ onFilterChange, songTypes }: SongFiltersProps) {
       search: "",
       songTypeId: "all",
       key: "all",
+      createdBy: "all",
     }
     setFilters(clearedFilters)
     onFilterChange(clearedFilters)
   }
 
   const hasActiveFilters =
-    filters.search || filters.songTypeId !== "all" || filters.key !== "all"
+    filters.search || filters.songTypeId !== "all" || filters.key !== "all" || filters.createdBy !== "all"
 
   return (
     <Card className="mb-6">
       <CardContent className="pt-6">
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
           <div className="space-y-2">
             <Label htmlFor="search">Buscar</Label>
             <div className="relative">
@@ -123,6 +132,23 @@ export function SongFilters({ onFilterChange, songTypes }: SongFiltersProps) {
                 {MUSIC_KEYS.map((key) => (
                   <SelectItem key={key} value={key}>
                     {key}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="createdBy">Creado por</Label>
+            <Select value={filters.createdBy} onValueChange={(value) => handleFilterChange("createdBy", value)}>
+              <SelectTrigger id="createdBy">
+                <SelectValue placeholder="Todos los usuarios" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos los usuarios</SelectItem>
+                {creators.map((creator) => (
+                  <SelectItem key={creator.id} value={creator.id}>
+                    {creator.name}
                   </SelectItem>
                 ))}
               </SelectContent>

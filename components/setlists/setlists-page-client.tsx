@@ -1,6 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Plus } from "lucide-react"
 import Link from "next/link"
@@ -20,14 +21,35 @@ function parseLocalDate(dateString: string): Date {
   return new Date(year, month - 1, day)
 }
 
+function getCreatorId(setlist: any): string | null {
+  return setlist.creator?.user_id || setlist.created_by || null
+}
+
 export function SetlistsPageClient({ setlists, profile }: SetlistsPageClientProps) {
   const canCreate = profile.role === "Admin" || profile.role === "Editor y Creador"
 
   const [filter, setFilter] = useState<"upcoming" | "past" | "all">("upcoming")
+  const [creatorFilter, setCreatorFilter] = useState("all")
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 10
 
-  // Filtrar y ordenar setlists según la opción seleccionada
+  // Usuarios que han creado setlists
+  const creators = useMemo(() => {
+    const byId = new Map<string, string>()
+    for (const setlist of setlists) {
+      const id = getCreatorId(setlist)
+      if (!id) continue
+      const name = setlist.creator
+        ? `${setlist.creator.first_name} ${setlist.creator.last_name}`.trim()
+        : "Usuario"
+      byId.set(id, name)
+    }
+    return Array.from(byId, ([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, "es"))
+  }, [setlists])
+
+  const hasUnassigned = useMemo(() => setlists.some((s) => !getCreatorId(s)), [setlists])
+
+  // Filtrar y ordenar setlists según las opciones seleccionadas
   const filteredSetlists = useMemo(() => {
     const today = new Date()
     today.setHours(0, 0, 0, 0)
@@ -39,6 +61,12 @@ export function SetlistsPageClient({ setlists, profile }: SetlistsPageClientProp
       filtered = setlists.filter((s) => parseLocalDate(s.date) < today)
     } else {
       filtered = [...setlists]
+    }
+
+    if (creatorFilter === "none") {
+      filtered = filtered.filter((s) => !getCreatorId(s))
+    } else if (creatorFilter !== "all") {
+      filtered = filtered.filter((s) => getCreatorId(s) === creatorFilter)
     }
 
     filtered.sort((a, b) => {
@@ -55,7 +83,7 @@ export function SetlistsPageClient({ setlists, profile }: SetlistsPageClientProp
     })
 
     return filtered
-  }, [setlists, filter])
+  }, [setlists, filter, creatorFilter])
 
   // Calcular paginación
   const totalPages = Math.ceil(filteredSetlists.length / itemsPerPage)
@@ -65,6 +93,11 @@ export function SetlistsPageClient({ setlists, profile }: SetlistsPageClientProp
   // Resetear página al cambiar filtro
   const handleFilterChange = (value: "upcoming" | "past" | "all") => {
     setFilter(value)
+    setCurrentPage(1)
+  }
+
+  const handleCreatorChange = (value: string) => {
+    setCreatorFilter(value)
     setCurrentPage(1)
   }
 
@@ -91,17 +124,38 @@ export function SetlistsPageClient({ setlists, profile }: SetlistsPageClientProp
           )}
         </div>
 
-        <div className="mb-6">
-          <Select value={filter} onValueChange={handleFilterChange}>
-            <SelectTrigger className="w-[250px]">
-              <SelectValue placeholder="Filtrar reuniones" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="upcoming">Reuniones Siguientes</SelectItem>
-              <SelectItem value="past">Reuniones Pasadas</SelectItem>
-              <SelectItem value="all">Todas las Reuniones</SelectItem>
-            </SelectContent>
-          </Select>
+        <div className="mb-6 flex flex-wrap items-end gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="dateFilter">Reuniones</Label>
+            <Select value={filter} onValueChange={handleFilterChange}>
+              <SelectTrigger id="dateFilter" className="w-[250px]">
+                <SelectValue placeholder="Filtrar reuniones" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="upcoming">Reuniones Siguientes</SelectItem>
+                <SelectItem value="past">Reuniones Pasadas</SelectItem>
+                <SelectItem value="all">Todas las Reuniones</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="creatorFilter">Creado por</Label>
+            <Select value={creatorFilter} onValueChange={handleCreatorChange}>
+              <SelectTrigger id="creatorFilter" className="w-[250px]">
+                <SelectValue placeholder="Filtrar por creador" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos los usuarios</SelectItem>
+                {creators.map((creator) => (
+                  <SelectItem key={creator.id} value={creator.id}>
+                    {creator.name}
+                  </SelectItem>
+                ))}
+                {hasUnassigned && <SelectItem value="none">Sin creador</SelectItem>}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <SetlistsTable setlists={paginatedSetlists} canEdit={canCreate} />

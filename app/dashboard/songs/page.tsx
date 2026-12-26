@@ -31,27 +31,41 @@ export default async function SongsPage() {
     )
     .order("created_at", { ascending: false })
 
-  // Manually fetch profile data for each song creator
-  const songsWithProfiles = await Promise.all(
-    (songs || []).map(async (song) => {
-      if (song.created_by) {
-        const { data: creatorProfile } = await supabase
-          .from("profiles")
-          .select("first_name, last_name")
-          .eq("user_id", song.created_by)
-          .single()
+  // Fetch creator profiles in one batch
+  const creatorIds = [
+    ...new Set(
+      (songs || [])
+        .map((song) => song.created_by)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ]
 
-        return {
-          ...song,
-          creator: creatorProfile || null,
-        }
+  const creatorsById: Record<string, { first_name: string; last_name: string }> = {}
+  if (creatorIds.length > 0) {
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("user_id, first_name, last_name")
+      .in("user_id", creatorIds)
+
+    for (const profile of profiles || []) {
+      creatorsById[profile.user_id] = {
+        first_name: profile.first_name,
+        last_name: profile.last_name,
       }
-      return {
-        ...song,
-        creator: null,
-      }
-    }),
-  )
+    }
+  }
+
+  const songsWithProfiles = (songs || []).map((song) => ({
+    ...song,
+    creator: song.created_by ? creatorsById[song.created_by] || null : null,
+  }))
+
+  const creators = Object.entries(creatorsById)
+    .map(([id, profile]) => ({
+      id,
+      name: `${profile.first_name} ${profile.last_name}`.trim(),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, "es"))
 
   // Get all song types for filter
   const { data: songTypes } = await supabase.from("song_types").select("id, name").order("name")
@@ -78,6 +92,7 @@ export default async function SongsPage() {
         <SongsPageClient
           songs={songsWithProfiles || []}
           songTypes={songTypes || []}
+          creators={creators}
           canCreate={canCreate}
           isAdmin={isAdmin}
           currentUserId={user.id}
