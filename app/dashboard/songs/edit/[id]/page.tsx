@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { ArrowLeft, Music } from "lucide-react"
 import Link from "next/link"
 import { SongForm } from "@/components/songs/song-form"
+import { SongChartManager } from "@/components/songs/song-chart-manager"
 
 export default async function EditSongPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -59,6 +60,22 @@ export default async function EditSongPage({ params }: { params: Promise<{ id: s
         </div>
 
         <SongForm song={song} songTypes={songTypes || []} userId={user.id} existingSongs={existingSongs || []} />
+
+        <div className="mt-6">
+          <SongChartManager
+            songId={song.id}
+            initialChart={
+              song.chart_file_path
+                ? {
+                    path: song.chart_file_path,
+                    name: song.chart_file_name || "Chart adjunto",
+                    type: song.chart_file_type || "",
+                    size: song.chart_file_size || null,
+                  }
+                : null
+            }
+          />
+        </div>
       </div>
     </div>
   )

@@ -88,6 +88,21 @@ export default async function ViewSongPage({ params }: { params: Promise<{ id: s
     charPosition: c.char_position
   }))
 
+  // Chart adjunto: el bucket es privado, así que se firma una URL temporal
+  let chart: { url: string; name: string; type: string } | null = null
+  if (song.chart_file_path) {
+    const { data: signed } = await supabase.storage
+      .from("song-charts")
+      .createSignedUrl(song.chart_file_path, 60 * 60 * 2)
+    if (signed?.signedUrl) {
+      chart = {
+        url: signed.signedUrl,
+        name: song.chart_file_name || "Chart adjunto",
+        type: song.chart_file_type || "",
+      }
+    }
+  }
+
   return (
     <div className="min-h-svh bg-gradient-to-br from-background to-muted/20">
       <div className="container mx-auto px-6 py-8 max-w-5xl">
@@ -119,6 +134,7 @@ export default async function ViewSongPage({ params }: { params: Promise<{ id: s
               lyrics={song.lyrics} 
               originalKey={song.key} 
               chords={formattedChords}
+              chart={chart}
             />
           </div>
 

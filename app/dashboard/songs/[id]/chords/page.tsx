@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { ChordEditorClient } from "@/components/songs/chord-editor-client"
+import { SongChartManager } from "@/components/songs/song-chart-manager"
 
 export default async function EditChordsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -73,13 +74,29 @@ export default async function EditChordsPage({ params }: { params: Promise<{ id:
           </div>
         </div>
 
-        <ChordEditorClient
-          songId={id}
-          lyrics={song.lyrics}
-          originalKey={song.key}
-          initialChords={formattedChords}
-          canEdit={canEditChords}
-        />
+        <div className="space-y-6">
+          <ChordEditorClient
+            songId={id}
+            lyrics={song.lyrics}
+            originalKey={song.key}
+            initialChords={formattedChords}
+            canEdit={canEditChords}
+          />
+
+          <SongChartManager
+            songId={song.id}
+            initialChart={
+              song.chart_file_path
+                ? {
+                    path: song.chart_file_path,
+                    name: song.chart_file_name || "Chart adjunto",
+                    type: song.chart_file_type || "",
+                    size: song.chart_file_size || null,
+                  }
+                : null
+            }
+          />
+        </div>
       </div>
     </div>
   )

@@ -40,6 +40,7 @@ Sistema completo de gestión musical para iglesias con autenticación, roles de 
 3. **songs**: Repertorio musical completo
    - name, artist, lyrics, key
    - youtube_link, multitrack_link, chord_chart_link
+   - chart_file_path, chart_file_name, chart_file_type, chart_file_size (chart adjunto en Supabase Storage, bucket privado `song-charts`)
    - song_type_id (FK), created_by (FK)
 
 ### Seguridad (RLS)
