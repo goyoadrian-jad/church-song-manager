@@ -3,7 +3,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Pencil, Trash2, Eye, ExternalLink } from "lucide-react"
+import { Pencil, Trash2, Eye, ExternalLink, Paperclip } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
@@ -26,6 +26,7 @@ interface Song {
   artist: string
   key: string
   youtube_link: string | null
+  chart_file_path?: string | null
   created_by?: string
   song_types: {
     id: string
@@ -109,7 +110,17 @@ export function SongsTable({ songs, isAdmin, currentUserId }: SongsTableProps) {
             ) : (
               songs.map((song) => (
                 <TableRow key={song.id}>
-                  <TableCell className="font-medium">{song.name}</TableCell>
+                  <TableCell className="font-medium">
+                    <span className="flex items-center gap-1.5">
+                      {song.name}
+                      {song.chart_file_path && (
+                        <span title="Tiene chart adjunto">
+                          <Paperclip className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                          <span className="sr-only">Tiene chart adjunto</span>
+                        </span>
+                      )}
+                    </span>
+                  </TableCell>
                   <TableCell className="text-muted-foreground">{song.artist}</TableCell>
                   <TableCell>
                     {song.song_types ? <Badge variant="outline">{song.song_types.name}</Badge> : <span>-</span>}
